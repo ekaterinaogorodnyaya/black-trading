@@ -1,0 +1,66 @@
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Black Trading</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+tg.disableVerticalSwipes();
+tg.enableClosingConfirmation();
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    document.body.innerHTML = "<h2 style='color:#0f0'>🔒 Защита активна</h2>";
+  }
+});
+
+const USER_ID = tg.initDataUnsafe?.user?.id;
+
+function send(action, payload={}) {
+  tg.sendData(JSON.stringify({action, user_id: USER_ID, payload}));
+}
+</script>
+
+<style>
+body{margin:0;background:#000;color:#00ff9c;font-family:sans-serif;text-align:center}
+button{padding:14px 24px;border:none;border-radius:14px;background:#00ff9c;color:#003322;font-size:16px;margin:10px}
+</style>
+</head>
+
+<body>
+<h2>🤖 BLACK TRADING</h2>
+<div id="content"></div>
+
+<script>
+const c = document.getElementById("content");
+const render = h => c.innerHTML = h;
+
+function start(){
+  send("check_access");
+}
+
+function buy(){ send("pay"); }
+function signal(){ send("signal"); }
+
+window.onmessage = (e)=>{
+  if(e.data==="NO_ACCESS"){
+    render(`<p>❌ Нет доступа</p><button onclick="buy()">💳 $25 / месяц</button>`);
+  }
+  if(e.data==="ACCESS_OK"){
+    render(`<button onclick="signal()">📡 Получить сигнал</button>`);
+  }
+  if(e.data.startsWith("SIGNAL:")){
+    render(`<pre>${e.data.slice(7)}</pre><button onclick="signal()">🔁 Ещё</button>`);
+  }
+}
+
+start();
+</script>
+</body>
+</html>
